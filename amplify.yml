@@ -1,0 +1,21 @@
+# Amplify Hosting (Next.js SSR). Amplify only exposes env vars to the build,
+# not to the server at runtime, so copy the chat's vars into .env.production
+# during the build where Next.js picks them up.
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - npm ci
+    build:
+      commands:
+        - env | grep -E '^(BEDROCK_|NEXT_PUBLIC_)' >> .env.production || true
+        - npm run build
+  artifacts:
+    baseDirectory: .next
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - .next/cache/**/*
+      - node_modules/**/*

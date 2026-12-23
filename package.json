@@ -5,10 +5,9 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "npx --yes serve@14 out",
+    "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
-    "deploy": "bash scripts/deploy.sh"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "next": "16.5.3",

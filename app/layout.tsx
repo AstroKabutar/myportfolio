@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans, Space_Grotesk } from "next/font/google";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
+import ChatWidget from "@/components/ChatWidget";
 import "./globals.css";
 
 const display = Space_Grotesk({ subsets: ["latin"], weight: ["500", "700"], variable: "--font-display" });
@@ -33,8 +34,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="wrap">
           <SiteHeader />
           {children}
+          <div className="footer-gap" />
           <SiteFooter />
         </div>
+        <ChatWidget />
       </body>
     </html>
   );

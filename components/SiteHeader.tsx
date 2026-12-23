@@ -7,14 +7,13 @@ import { readTheme, setTheme, subscribeTheme } from "@/lib/theme";
 
 const links = [
   { href: "/", label: "Home" },
-  { href: "/projects/", label: "Projects" },
-  { href: "/clicks/", label: "My Clicks" },
+  { href: "/projects", label: "Projects" },
+  { href: "/clicks", label: "My Clicks" },
 ];
 
 function normalise(path: string | null): string {
   if (!path) return "/";
-  const trimmed = path.replace(/\/+$/, "");
-  return trimmed === "" ? "/" : `${trimmed}/`;
+  return path.replace(/\/+$/, "") || "/";
 }
 
 export default function SiteHeader() {

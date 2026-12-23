@@ -48,8 +48,8 @@ export default function LightPaintHero() {
         </p>
         <p className="strong">I am not limited to only cloud.</p>
         <div className="cta-row">
-          <Link href="/projects/" className="cta primary">Cloud projects →</Link>
-          <Link href="/clicks/" className="cta">See my clicks →</Link>
+          <Link href="/projects" className="cta primary">Cloud projects →</Link>
+          <Link href="/clicks" className="cta">See my clicks →</Link>
         </div>
         <p className="hero-hint mute">Move your pointer here to light paint.</p>
       </div>
