@@ -1,6 +1,17 @@
+# Next.js
+/node_modules
+/.next/
+/out/
+next-env.d.ts
+*.tsbuildinfo
+
+# env (copy .env.example to .env.local)
+.env*.local
+
+# Legacy site leftovers
 /launch.sh
 /.terraform/*
-/me*
 /.terraform.*
 /terraform.*
+/me*
 /src/clicks/*

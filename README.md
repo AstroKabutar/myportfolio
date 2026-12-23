@@ -1,98 +1,54 @@
-# This is my simple Portfolio Website
-Here is a link to my medium article on how I made it.
+# My Portfolio Website
+
+Next.js remake of my portfolio, exported as a static site and served from S3
+through CloudFront. Photos and the walkthrough video are not in this repo:
+they stay in the same S3 bucket under `src/` and load through CloudFront.
+
+The Terraform for the bucket and distribution is on the `job/cheap-infra` branch.
+
+Older write-up on how the first version was hosted:
 https://medium.com/@shahin.sheikh1337/how-i-hosted-my-portfolio-website-2b1b6c09ba3f
 
-main.tf file has the infrastructure configuration I used in this one.
-Cloudfront distribution I created by hand beforetime for learning purposes so I repurposed it to use that.
+## Pages
 
-Below is the tf code for the the IAM group and IAM user. I keep user and group codes in private repo so here is the snippet.
+- `/` hero with pointer light painting, "How this page reaches you" hops
+- `/projects/` project cards (Videoconduit walkthrough video from S3)
+- `/clicks/` photo categories, grid and details dialog
 
-# IAM Group
-```tf
-resource "aws_iam_group" "main" {
-  name = var.group_name
-  path = var.group_path
+Content lives in `lib/projects.ts` and `lib/photos.ts`.
 
-}
+## Local
 
-resource "aws_iam_policy" "deny_bucket_access" {
-  name        = "${var.group_name}-deny-bucket-access"
-  path        = "/"
-  description = "Denies all S3 access to the specified bucket"
-
-  policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [
-      {
-        Sid    = "DenyBucketAccess"
-        Effect = "Deny"
-        Action = [
-          "s3:*"
-        ]
-        Resource = [
-          var.denied_bucket_arn,
-          "${var.denied_bucket_arn}/*"
-        ]
-      }
-    ]
-  })
-}
-
-resource "aws_iam_group_policy_attachment" "deny_bucket_access" {
-  group      = aws_iam_group.main.name
-  policy_arn = aws_iam_policy.deny_bucket_access.arn
-}
+```sh
+npm ci
+cp .env.example .env.local      # set NEXT_PUBLIC_CDN_URL to the CloudFront URL to see real photos
+npm run dev                     # http://localhost:3000
+npm run lint && npm run typecheck && npm run build   # static output in out/
 ```
 
-# IAM User
-```tf
-resource "aws_iam_user" "portfoliowebsite_user" {
-  name = var.uanme_portfoliowebsite
-  path = var.user_path_portfoliowebsite
+## Media layout in S3 (unchanged from the old site)
 
-  tags = {
-    Purpose = "CI/CD"
-    Project = "portfoliowebsite"
-  }
-}
-
-resource "aws_iam_user_group_membership" "portfoliowebsite_user_group_membership" {
-  user   = aws_iam_user.portfoliowebsite_user.name
-  groups = [var.group_name]
-}
-
-resource "aws_iam_user_policy" "portfoliowebsite_s3_put_object" {
-  name = "s3-putobject-myportfoliowebsite"
-  user = aws_iam_user.portfoliowebsite_user.name
-
-  policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [
-      {
-        Sid      = "VisualEditor0"
-        Effect   = "Allow"
-        Action   = "s3:PutObject"
-        Resource = "arn:aws:s3:::xxxxxx-myportfoliowebsite/*"
-      }
-    ]
-  })
-}
-
-resource "aws_iam_access_key" "portfoliowebsite_access_key" {
-  user = aws_iam_user.portfoliowebsite_user.name
-}
-
-output "access_key_id_portfoliowebsite" {
-  value     = aws_iam_access_key.portfoliowebsite_access_key.id
-  sensitive = true
-}
-
-output "secret_access_key_portfoliowebsite" {
-  value     = aws_iam_access_key.portfoliowebsite_access_key.secret
-  sensitive = true
-}
-
-output "portfoliowebsite_user_name" {
-  value = aws_iam_user.portfoliowebsite_user.name
-}
 ```
+src/images/me.jpg
+src/clicks/astrophotgraphy/{Moon2,Moon,Orion,Polaris,Star_Trails}.jpg
+src/clicks/lightpainting/DSC0*.jpg
+src/walkthrough/Videoconduit.mp4
+```
+
+If the new bucket is a different one from the old site's, copy the media once:
+
+```sh
+aws s3 sync s3://<old-bucket>/src/ s3://<new-bucket>/src/
+```
+
+## Deploy
+
+```sh
+BUCKET_NAME=<bucket> DISTRIBUTION_ID=<id> npm run deploy
+```
+
+Builds, syncs `out/` to the bucket (leaving `src/` alone) and invalidates
+CloudFront. Folder URLs like `/projects` resolve to `projects/index.html`
+through the CloudFront Function defined on `job/cheap-infra`.
+
+`scripts/thumbnail_generator.py` is the old helper for making photo thumbnails.
