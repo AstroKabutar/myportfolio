@@ -1,0 +1,8 @@
+# Terraform-downloaded providers/modules (from `terraform init`) — not source
+**/.terraform/
+
+# This repo is public: keep state (bucket/distribution IDs, ARNs, account ID
+# and anything else Terraform records) out of git. It lives in
+# terraform-state/ on the machine that runs infra.sh.
+terraform-state/*.tfstate
+terraform-state/*.tfstate.*
