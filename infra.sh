@@ -6,10 +6,12 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 MODULES=(
   "AWS_Services/s3:$ROOT/AWS_Services/s3"
   "AWS_Services/cloudfront:$ROOT/AWS_Services/cloudfront"
+  "AWS_Services/bedrock:$ROOT/AWS_Services/bedrock"
 )
 
 # Apply order matters: AWS_Services/cloudfront needs AWS_Services/s3 applied
 # first (it reads the bucket's name, ARN and regional domain from s3's state).
+# AWS_Services/bedrock stands alone.
 
 echo "Select an action:"
 echo "1) apply"

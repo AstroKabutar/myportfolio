@@ -24,16 +24,16 @@ provider "aws" {
 }
 
 # ------------------------------------------------------------------------------
-# Portfolio bucket — holds the Next.js static export at the root and the
-# photos/video under src/ (same keys as the old site). Private: the only way
-# in is CloudFront's OAC, granted by the bucket policy in AWS_Services/cloudfront.
-# No website hosting; folder URLs are resolved by the CloudFront Function.
+# Media bucket — photos and the walkthrough video under src/ (same keys as
+# the old site). The site itself runs on Amplify/Vercel and loads these
+# through CloudFront. Private: the only way in is CloudFront's OAC, granted
+# by the bucket policy in AWS_Services/cloudfront.
 # ------------------------------------------------------------------------------
 resource "aws_s3_bucket" "portfolio" {
   bucket = var.bucket_name
 
   tags = {
-    Name = "${var.project_name}-site"
+    Name = "${var.project_name}-media"
   }
 }
 
@@ -46,7 +46,7 @@ resource "aws_s3_bucket_public_access_block" "portfolio" {
   restrict_public_buckets = true
 }
 
-# Keeps old object versions so a bad deploy (sync --delete) can be rolled back.
+# Keeps old object versions so an overwritten or deleted photo can be restored.
 resource "aws_s3_bucket_versioning" "portfolio" {
   bucket = aws_s3_bucket.portfolio.id
 
@@ -55,7 +55,7 @@ resource "aws_s3_bucket_versioning" "portfolio" {
   }
 }
 
-# Every deploy overwrites the HTML; don't keep those old versions forever.
+# Don't keep replaced versions forever.
 resource "aws_s3_bucket_lifecycle_configuration" "portfolio" {
   bucket = aws_s3_bucket.portfolio.id
 

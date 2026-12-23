@@ -31,7 +31,8 @@ locals {
 }
 
 # ------------------------------------------------------------------------------
-# CloudFront — fronts the portfolio bucket for the site and its photos. The
+# CloudFront — fronts the media bucket (photos, video) that the site on
+# Amplify/Vercel loads through NEXT_PUBLIC_CDN_URL. The
 # distribution itself already exists (made by hand); the `import` block below
 # brings it under this resource's management on the next apply instead of
 # creating a second one. Its ID is var.cloudfront_distribution_id ("CDN"
@@ -47,40 +48,17 @@ import {
 # without the bucket needing to be public or use a legacy CloudFront
 # "canonical user" grant.
 resource "aws_cloudfront_origin_access_control" "portfolio" {
-  name                              = "${var.project_name}-site-oac"
+  name                              = "${var.project_name}-media-oac"
   origin_access_control_origin_type = "s3"
   signing_behavior                  = "always"
   signing_protocol                  = "sigv4"
-}
-
-# The Next.js export writes each route as a folder (projects/index.html).
-# S3's REST endpoint has no index documents, so map /projects and /projects/
-# to /projects/index.html at the edge. Files with an extension (photos,
-# _next assets, .txt payloads) pass through untouched.
-resource "aws_cloudfront_function" "index_rewrite" {
-  name    = "${var.project_name}-index-rewrite"
-  runtime = "cloudfront-js-2.0"
-  comment = "Rewrite folder URIs to index.html"
-  publish = true
-  code    = <<-EOT
-    function handler(event) {
-      var request = event.request;
-      var uri = request.uri;
-      if (uri.endsWith('/')) {
-        request.uri = uri + 'index.html';
-      } else if (uri.split('/').pop().indexOf('.') === -1) {
-        request.uri = uri + '/index.html';
-      }
-      return request;
-    }
-  EOT
 }
 
 resource "aws_cloudfront_distribution" "portfolio" {
   enabled             = true
   is_ipv6_enabled     = true
   comment             = "myportfolio s3 cdn"
-  default_root_object = "index.html"
+  default_root_object = ""
   aliases             = var.aliases
 
   origin {
@@ -96,30 +74,10 @@ resource "aws_cloudfront_distribution" "portfolio" {
     cached_methods         = ["GET", "HEAD"]
     compress               = true
 
-    # Managed-CachingOptimized — no cookies/query strings forwarded. It still
-    # honours the object's Cache-Control, which scripts/deploy.sh sets:
-    # HTML revalidates, hashed _next/static assets cache for a year.
+    # Managed-CachingOptimized — no cookies/query strings forwarded, long
+    # default/max TTL; photos are replaced under a new key rather than
+    # overwritten, so this is safe to cache hard.
     cache_policy_id = "658327ea-f89d-4fab-a63d-7e88639e58f6"
-
-    function_association {
-      event_type   = "viewer-request"
-      function_arn = aws_cloudfront_function.index_rewrite.arn
-    }
-  }
-
-  # With OAC and no s3:ListBucket, S3 answers a missing key with 403, not 404.
-  custom_error_response {
-    error_code            = 403
-    response_code         = 404
-    response_page_path    = "/404.html"
-    error_caching_min_ttl = 10
-  }
-
-  custom_error_response {
-    error_code            = 404
-    response_code         = 404
-    response_page_path    = "/404.html"
-    error_caching_min_ttl = 10
   }
 
   restrictions {
