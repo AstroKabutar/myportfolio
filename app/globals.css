@@ -116,7 +116,6 @@ h1, h2, .display { font-family: var(--font-display), "Space Grotesk", sans-serif
 .links { display: flex; flex-wrap: wrap; gap: 18px; }
 .stack { font-size: 14px; }
 .video { width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; border: 1px solid var(--line); background: #000; display: block; }
-.card.soon { border-style: dashed; background: transparent; padding: 22px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
 
 /* Clicks */
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }

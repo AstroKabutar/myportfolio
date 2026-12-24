@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { cdn } from "@/lib/cdn";
-import { comingSoon, projects } from "@/lib/projects";
+import { projects } from "@/lib/projects";
 
 export default function ProjectList() {
   const [open, setOpen] = useState<number | null>(0);
@@ -49,12 +49,6 @@ export default function ProjectList() {
           </article>
         );
       })}
-      {comingSoon.map((name) => (
-        <article key={name} className="card soon">
-          <span className="display" style={{ fontSize: 26, fontWeight: 700 }}>{name}</span>
-          <span className="mute">Coming soon</span>
-        </article>
-      ))}
     </div>
   );
 }

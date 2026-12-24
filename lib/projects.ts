@@ -44,5 +44,3 @@ export const projects: Project[] = [
     ],
   },
 ];
-
-export const comingSoon = ["RFP"];
