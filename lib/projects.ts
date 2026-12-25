@@ -25,6 +25,17 @@ export const projects: Project[] = [
     video: { key: "src/walkthrough/Videoconduit.mp4", label: "Videoconduit walkthrough" },
   },
   {
+    // Placeholder summary from the Kabutar-Stream repo; to be filled in later.
+    name: "K Stream",
+    paragraphs: [
+      "My own media streaming app: upload your audio, video and photos and play them back from anywhere, with playback that picks up where you left off.",
+    ],
+    note: "Work in progress. More details soon.",
+    stack: "Next.js · Amplify · S3 · CloudFront · Cognito · Postgres · Terraform",
+    // Repo is private, so no GitHub link yet.
+    links: [],
+  },
+  {
     name: "My Portfolio Website",
     paragraphs: ["Entirely serverless, highly scalable and globally available, thanks to CloudFront."],
     links: [

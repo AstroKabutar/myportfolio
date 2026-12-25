@@ -17,7 +17,7 @@ function projectLines(): string {
     .map((p) => {
       const parts = [p.paragraphs.join(" "), p.note, p.stack ? `Stack: ${p.stack}.` : undefined];
       const links = p.links.map((l) => `${l.label}: ${l.href}`).join(", ");
-      return `- ${p.name}: ${parts.filter(Boolean).join(" ")} (${links})`;
+      return `- ${p.name}: ${parts.filter(Boolean).join(" ")}${links ? ` (${links})` : ""}`;
     })
     .join("\n");
 }

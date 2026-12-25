@@ -31,11 +31,13 @@ export default function ProjectList() {
                 {p.paragraphs.map((t) => <p key={t}>{t}</p>)}
                 {p.note && <p className="mute" style={{ fontSize: 15 }}>{p.note}</p>}
                 {p.stack && <p className="mono mute stack">{p.stack}</p>}
-                <p className="links">
-                  {p.links.map((l) => (
-                    <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer">{l.label} ↗</a>
-                  ))}
-                </p>
+                {p.links.length > 0 && (
+                  <p className="links">
+                    {p.links.map((l) => (
+                      <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer">{l.label} ↗</a>
+                    ))}
+                  </p>
+                )}
               </div>
               {p.video && isOpen && (
                 <div>
