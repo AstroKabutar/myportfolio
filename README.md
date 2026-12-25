@@ -50,10 +50,13 @@ src/clicks/<category folder>/<file>   My Clicks gallery
 src/walkthrough/Videoconduit.mp4
 ```
 
-## Adding photos to My Clicks
+## Photos in My Clicks
 
 The gallery is `content/photos.json`: categories (chip title, S3 folder) and
-their photos (file, title, caption, text). It ships empty.
+their photos (file, title, caption, text). It ships empty: only the hero
+photo (`src/images/me.jpg`) and chat avatar (`src/images/face.jpg`) are used.
+
+### Add a photo
 
 ```sh
 BUCKET_NAME=<bucket> node scripts/add-photo.mjs \
@@ -62,9 +65,35 @@ BUCKET_NAME=<bucket> node scripts/add-photo.mjs \
 git commit -am "Add photo" && git push        # Amplify/Vercel redeploys
 ```
 
-- Uploads to `s3://<bucket>/<category folder>/<file>` with the aws CLI, then adds the entry.
-- `--caption` defaults to the title, `--text` to empty, `--name` renames the S3 object.
-- `--no-upload` only edits the JSON (file already in S3).
-- New category: add it to `content/photos.json`. Remove a photo: delete its entry.
+It uploads the file to `s3://<bucket>/<category folder>/<file>` with the aws
+CLI, then adds the title, caption and text to `content/photos.json`.
+
+| Flag | Required | Notes |
+|---|---|---|
+| `--category` | yes | `astrophotography`, `lightpainting`, `landscape`, `miscellaneous` |
+| `--file` | yes | local image (.jpg .jpeg .png .webp .gif .avif) |
+| `--title` | yes | heading in the details dialog |
+| `--caption` | no | label under the thumbnail, defaults to the title |
+| `--text` | no | description in the dialog, defaults to empty |
+| `--name` | no | object name in S3, defaults to the file name (spaces become `_`) |
+| `--no-upload` | no | only edit the JSON, the file is already in S3 |
+
+If the upload fails, `content/photos.json` is left unchanged.
+
+### Remove a photo
+
+Delete its entry from `content/photos.json`, then commit and push. The object
+stays in S3 until you delete it (`aws s3 rm s3://<bucket>/<folder>/<file>`).
+
+### Add a category
+
+Add an object to `categories` in `content/photos.json` with `key`, `title`,
+`folder` (S3 prefix, e.g. `src/clicks/portraits`), `tint` (placeholder colour)
+and `"photos": []`. It shows up as a new chip.
+
+### Folder note
+
+Astrophotography now uses `src/clicks/astrophotography`. The old site's
+folder was misspelled `src/clicks/astrophotgraphy`; photos there aren't used.
 
 `scripts/thumbnail_generator.py` is the old helper for making photo thumbnails.
