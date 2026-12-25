@@ -41,21 +41,30 @@ npm run lint && npm run typecheck && npm run build
 - The chat opens on landing; once a visitor closes it, it stays closed for that tab.
 - The face photo is `src/images/face.jpg` in the media bucket.
 
-## Media layout in S3 (same keys as the old site, plus the face photo)
+## Media in S3
 
 ```
-src/images/me.jpg
-src/images/face.jpg
-src/clicks/astrophotgraphy/{Moon2,Moon,Orion,Polaris,Star_Trails}.jpg
-src/clicks/lightpainting/DSC0*.jpg
+src/images/me.jpg                     hero photo
+src/images/face.jpg                   chat avatar
+src/clicks/<category folder>/<file>   My Clicks gallery
 src/walkthrough/Videoconduit.mp4
 ```
 
-Copy them into the new bucket once:
+## Adding photos to My Clicks
+
+The gallery is `content/photos.json`: categories (chip title, S3 folder) and
+their photos (file, title, caption, text). It ships empty.
 
 ```sh
-aws s3 sync s3://<old-bucket>/src/ s3://<new-bucket>/src/
-aws s3 cp face.jpg s3://<new-bucket>/src/images/face.jpg
+BUCKET_NAME=<bucket> node scripts/add-photo.mjs \
+  --category lightpainting --file ./DSC01234.jpg \
+  --title "Halo light painting" --caption "Halo" --text "How I shot it..."
+git commit -am "Add photo" && git push        # Amplify/Vercel redeploys
 ```
+
+- Uploads to `s3://<bucket>/<category folder>/<file>` with the aws CLI, then adds the entry.
+- `--caption` defaults to the title, `--text` to empty, `--name` renames the S3 object.
+- `--no-upload` only edits the JSON (file already in S3).
+- New category: add it to `content/photos.json`. Remove a photo: delete its entry.
 
 `scripts/thumbnail_generator.py` is the old helper for making photo thumbnails.

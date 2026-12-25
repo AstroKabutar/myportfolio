@@ -1,0 +1,8 @@
+{
+  "categories": [
+    { "key": "astrophotography", "title": "Astrophotography", "folder": "src/clicks/astrophotography", "tint": "#1b2136", "photos": [] },
+    { "key": "lightpainting", "title": "Light Painting", "folder": "src/clicks/lightpainting", "tint": "#271c38", "photos": [] },
+    { "key": "landscape", "title": "Landscape", "folder": "src/clicks/landscape", "tint": "#1b2136", "photos": [] },
+    { "key": "miscellaneous", "title": "Miscellaneous", "folder": "src/clicks/miscellaneous", "tint": "#1b2136", "photos": [] }
+  ]
+}
